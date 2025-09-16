@@ -1,0 +1,446 @@
+\documentclass[final]{beamer}
+
+% Paper size, orientation, and scaling
+\usepackage[size=a0, orientation=portrait, scale=1.4]{beamerposter}
+
+% Theme
+\usetheme{gemini}
+\usecolortheme{seagull}
+\useinnertheme{rectangles}
+
+% Encoding and packages
+\usepackage[utf8]{inputenc}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{tcolorbox}
+\usepackage{lipsum}
+\usepackage[backend=biber]{biblatex}
+\usepackage{tikz}
+\usepackage{euler}
+\usepackage{amsmath,amssymb}
+
+\usetikzlibrary{automata, positioning, arrows.meta, shapes.multipart, matrix}
+
+\addbibresource{refs.bib}
+\renewcommand{\bibfont}{\normalfont\tiny}
+
+% Colors (your custom palette)
+\definecolor{DarkPrimary}{HTML}{1976D2}
+\definecolor{LightPrimary}{HTML}{BBDEFB}
+\definecolor{Primary}{HTML}{2196F3}
+\definecolor{Accent}{HTML}{4CAF50}
+\definecolor{LightAccent}{HTML}{C8E6C9} % a very light green
+\definecolor{TextPrimary}{HTML}{212121}
+\definecolor{TextSecondary}{HTML}{757575}
+\definecolor{Divider}{HTML}{BDBDBD}
+\definecolor{White}{HTML}{FFFFFF}
+\definecolor{Orange}{HTML}{F57C00}
+\definecolor{LightOrange}{HTML}{FBE1BC}
+
+% Apply colors to beamer blocks
+\setbeamercolor{block title}{fg=White, bg=DarkPrimary}
+\setbeamercolor{block body}{fg=TextPrimary, bg=LightPrimary}
+
+\setbeamercolor{block alerted title}{fg=White, bg=Accent}
+\setbeamercolor{block alerted body}{fg=TextPrimary, bg=LightAccent}
+
+\setbeamercolor{block example title}{fg=White, bg=Accent}
+\setbeamercolor{block example body}{fg=TextPrimary, bg=LightAccent}
+
+\setbeamercolor{headline title}{fg=TextPrimary}
+\setbeamercolor{headline author}{fg=TextPrimary}
+\setbeamercolor{headline institute}{fg=TextPrimary}
+%\setbeamercolor{headline rule}{bg=Divider}
+
+\setbeamercolor{orangeblock title}{fg=White, bg=Orange}
+\setbeamercolor{orangeblock body}{fg=TextPrimary, bg=LightOrange}
+
+\newenvironment{orangeblock}[1]{%
+  \setbeamercolor{block title}{use=orangeblock title, fg=orangeblock title.fg, bg=orangeblock title.bg}
+  \setbeamercolor{block body}{use=orangeblock body, fg=orangeblock body.fg, bg=orangeblock body.bg}
+  \begin{block}{#1}%
+}{%
+  \end{block}%
+}
+
+% Column layout: 3 columns + 4 separators
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.025\paperwidth}
+\setlength{\colwidth}{0.29\paperwidth}
+
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+% Logos (optional)
+%\logoleft{\includegraphics[height=5cm]{logos/ista-logo.png}}
+%\logo{\hspace*{1.5cm}\includegraphics[height=5cm]{logos/ista-logo.png}}
+%\logoright{\includegraphics[height=5cm]{logos/su-logo.png}}
+
+% Footer (optional)
+\footercontent{
+  ISTernship Poster Session 2025 \hfill
+  \insertdate \hfill
+  \href{mailto:your@email.com}{\texttt{harun.yilmaz@sabanciuniv.edu}}
+}
+
+% ====================
+% Common math macros
+% ====================
+\newcommand{\existsw}{\exists w \in \Sigma^\omega}
+\newcommand{\forallw}{\forall w \in \Sigma^\omega}
+\newcommand{\Lang}{\mathcal{L}}
+\newcommand{\Aut}{\mathcal{A}}
+\newcommand{\Words}{\Sigma^\omega}
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\LimAvg}{\textsf{LimAvg}}
+\newcommand{\Sum}{\textsf{Sum}}
+\newcommand{\Rational}{\lambda \in \mathbb{Q}}
+
+% Metadata
+\title{\huge{Extending QuAK for the Analysis of Nested Weighted Automata}}
+\author{Harun Yılmaz \\ \tt{harun.yilmaz@sabanciuniv.edu}}
+\newcommand{\insertsupervisors}{Supervisors: Thomas A. Henzinger \& N. Ege Saraç}
+\institute{Institute of Science and Technology Austria}
+\date{August 8, 2025}
+
+% Document starts here
+\begin{document}
+{
+\begin{frame}[t]
+    %\begin{textblock*}{5cm}(3cm,7cm) % width, (x,y) from top-left
+        %\includegraphics[height=5cm]{logos/automaton.png}
+    %\end{textblock*}
+    \begin{textblock*}{10cm}(3cm,4.5cm) % width, (x,y) from top-left
+        \includegraphics[height=10cm]{logos/automaton.png}
+    \end{textblock*}
+    
+    %\begin{textblock*}{5cm}(\dimexpr\paperwidth - 15cm\relax,7cm)
+        %\includegraphics[height=5cm]{logos/su-logo.png}
+    %\end{textblock*}
+    \begin{textblock*}{5cm}(\dimexpr\paperwidth - 20cm\relax,7cm)
+        \includegraphics[height=5cm]{logos/ista-logo.png}
+    \end{textblock*}
+
+  \begin{columns}[t]
+
+    \separatorcolumn
+
+    % === Column 1 ===
+    \begin{column}{\colwidth}
+        \begin{block}{1. Introduction}
+            Modeling and analyzing complex quantitative properties of reactive systems requires support for nested weighted automata (NWA), which current tools lack. 
+            \\[0.5em]
+            This project aims to fill this gap by extending QuAK to automate the analysis of NWA and advancing the theory of their safety and liveness properties.
+        \end{block}
+        \vspace{0.3em}
+        
+        \begin{block}{2. Background}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Reactive systems produce \textbf{infinite} event sequences \( w \in \Sigma^\omega \). % representing system implementation executions.
+                \item The set of all possible \(w\) forms a \textbf{language} \( L \subseteq \Sigma^\omega \), modeled by \textbf{finite automata}.
+                \item Correctness can be verified by reduction to \textbf{decision problems} on automata.
+                \item More expressive \textbf{quantitative languages} \(\Lang : \Sigma^\omega \rightarrow \mathbb{R}\) generalize boolean languages and are modeled by \textbf{weighted automata}.
+            \end{itemize}
+            \vspace{0.7em}
+            
+            \begin{table}
+                \centering
+                \begin{tabular}{ll} 
+                    \toprule 
+                    \textbf{Problem} & \textbf{Decision} \\ \midrule 
+                    Non-emptiness & \( \existsw : \Lang(w)\geq \lambda ,\:  \Rational \) \\ 
+                    Universality & \( \forallw : \Lang(w) \geq \lambda, \: \Rational \) \\
+                    Inclusion & \( \forallw : \Lang_A(w)\leq \Lang_B(w) \) \\
+                    Equivalence & \( \forallw : \Lang_A(w)= \Lang_B(w) \) \\
+                    \bottomrule 
+                \end{tabular} 
+                \caption{Quantitative decision problems}
+                \label{tab:decision-problems}
+            \end{table}
+        \end{block}
+        %\vspace{0.1em}
+
+        % Example: Limit-Average Automaton
+        \begin{exampleblock}{2.1. Energy Consumption}
+            \( \Aut = (\Sigma, Q, Q_0, \delta, F, C)\) is a deterministic LimAvg weighted automaton.  
+           
+            \begin{center}
+                \begin{tikzpicture}[->, >=stealth, shorten >=1pt, auto, node distance=4cm, thick, initial text=, scale=1.7, transform shape]
+                \footnotesize
+                  \tikzstyle{every state}=[fill=gray!10,draw=black,text=black,minimum size=2cm, inner sep=0pt, text centered]
+                
+                  \node[state] (off) {\texttt{OFF}};
+                  % add a small filled circle on the left inside the OFF node to indicate initial
+                  \fill (off.west) circle (3pt);
+                  \node[state, right of=off] (on) {\texttt{ON}};
+                
+                  \path 
+                    (off) edge[loop left] node[left] {\texttt{off}/0} (off)
+                          edge[bend left] node[above] {\texttt{on}/5} (on)
+                    (on)  edge[loop right] node[right] {\texttt{on}/1} (on)
+                          edge[bend left] node[below] {\texttt{off}/5} (off);
+                \end{tikzpicture}
+            \end{center}
+            \[
+            \text{LimAvg}(\pi) = \liminf_{n \to \infty} \frac{1}{n} \sum_{i=0}^{n-1} C(\pi)[i]
+            \]
+            \vspace{0.5cm}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                % the quantitative property
+                \item \emph{“Energy consumption is always below a threshold \( \lambda \)”} \( \equiv\) \textbf{non-emptiness} \(\Aut\) w.r.t. \( \lambda \).
+                \item Let \(\pi\) be an infinite run of deterministic \(\Aut\) over \(w = on.on.(off.on)^\omega\) and let \(\lambda = 4\).
+                \item \(C(\pi) = 5, 1, 5, 5, ...\) and \(\Lang(w) = 5\)
+            \end{itemize}
+        \end{exampleblock}
+        \vspace{0.3cm}
+
+        \begin{block}{3. Quantitative Automata Kit (QuAK)}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Open-source C\texttt{++} 17 library
+                \item For analyzing weighted automata
+                \item Depends only on standard library (STL) and no other external tools.
+            \end{itemize}
+           
+            \vspace{0.3em}
+        
+            \medskip
+            \textbf{Current Limitation}\\
+            QuAK does not yet support NWA, which are powerful in expressing complex quantitative properties that  cannot be captured by standard models.
+        \end{block}
+        \vspace{0.5cm} % Negative space
+
+    \end{column}
+
+    \separatorcolumn
+    % === Column 2 ===
+    \begin{column}{\colwidth}
+        
+        \begin{block}{4. Motivation}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Stronger quantitative properties $\Rightarrow$ More expressive languages $\Rightarrow$ stronger finite automata (NWA)
+                \item Nearly complete decidability picture for decision problems for weighted automata.
+            \end{itemize}
+        \end{block}
+        \vspace{0.5cm}
+        
+         \begin{alertblock}{5. Objective}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Extend QuAK to support the analysis of NWA.
+                \item Implement reduction algorithms from nested to non-nested automata
+                \item Advance the theory of NWA by studying their safety and liveness.
+            \end{itemize}
+        \end{alertblock}
+        \vspace{0.5cm}
+        
+        \begin{orangeblock}{\normalsize 6. Nested Weighted Automata (NWA)}
+            \( \mathbb{A}\) is an \((f,g)\)-automaton
+            
+            \[\mathbb{A} = (\mathcal{A}_{par}; \; h; \; \mathcal{B}_1, \mathcal{B}_2\ldots \mathcal{B}_k)\]
+            
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item \( \mathcal{A}_{par} \) is a weighted \(\omega\)-automaton (\textbf{parent}), whose weights represent child indices.
+                \item \(h = f\)
+                \item \(\mathcal{B}_1, \mathcal{B}_2\ldots \mathcal{B}_k\) are weighted automata over finite words (\textbf{child}) with value function $g$.
+            \end{itemize}
+        \vspace{1em}
+        
+        \textbf{Value Functions} determine how quantitative properties are computed:
+        \begin{itemize}
+            \item \textbf{g} applies to finite runs and compute values like Min, Max, Sum, Sum\(^\texttt{+}\), or Sum\(^B\).
+            \item \textbf{f} aggregate the results of parent automata over infinite runs using functions like Inf, Sup, LimInf, LimSup, and LimAvg.
+        \end{itemize}
+        
+        \end{orangeblock}
+        \vspace{0.5cm}
+
+        \begin{exampleblock}{6.1. Average Response Time}
+        \begin{center}
+            \begin{tikzpicture}[ >=stealth, auto, node distance=6cm, on grid, thick, initial text=\texttt{start}]
+            \small
+                \tikzstyle{every state}=[fill=gray!10,draw=black,text=black,minimum size=3cm, text centered]
+                
+                % Parent
+                \node [state, draw = red] (q0) {\phantom{X}};
+                \draw (0,2.5) node {parent automaton \(\mathbb{A}\)};
+                
+                % Child 1 (B_1)
+                \draw (-7,-7) node {child automata};
+                \node [state, initial, initial text = \(\mathcal{B}_2\), accepting, below left = of q0] (d0) {\phantom{X}};
+
+                % Child 2 (B_2)
+                \node [state, initial, initial text = \(\mathcal{B}_1\), below right = of q0] (s0) {\phantom{X}};
+                \node [state, accepting, right = of s0] (s1) {\phantom{X}};
+
+                \path[-stealth, thick]
+                    (q0) edge [loop right] node {\texttt{(r,1)}}       ()
+                         edge [loop left]  node {\texttt{(i,2) (g,2)}} ()
+                         edge [dashed]                                 (d0)
+                         edge [dashed]                                 (s0)
+
+                    (s0) edge [loop below] node {\texttt{(i,1) (r,1)}} ()
+                         edge              node {\texttt{(g,0)}}      (s1); 
+            \end{tikzpicture}
+        \end{center}
+        %\vspace{0.5em}
+
+        \begin{center}
+        \scalebox{1.3}{
+            \begin{tikzpicture}[]
+            \tikzstyle{box} = [draw, rectangle, minimum height=1.5em, minimum width=1.5em]
+            %[draw, rectangle, minimum height=2em, minimum width=2em, text height=1.5ex, text depth=0.5ex]
+            \small
+
+            % First array
+            \node[box] (b00) at (0,2) {1};
+            \node[box, right=0cm of b00] (b01) {0};
+            \node[anchor=east, left=0cm of b00] (first) {1st \(\mathcal{B}_1\)};
+
+            % Second array
+            \node[box] (b10) at (2.90, 0.5) {1};
+            \node[box, right=0cm of b10] (b11) {1};
+            \node[box, right=0cm of b11] (b12) {0};
+            \node[below=0cm of first] (second) {2nd \(\mathcal{B}_1\)};
+            %\node[anchor=east, left=4.5em of b10] () {2nd \(\mathcal{B}_1\)};
+
+            % Third array
+            \node[box, below=0 of b11] (b20) at (7.3, -0.3) {1};
+            \node[box, right=0cm of b20] (b21) {1};
+            \node[box, right=0cm of b21] (b22) {1};
+            \node[box, right=0cm of b22] (b23) {0};
+            \node[below=0cm of second] (third) {3rd \(\mathcal{B}_1\)};
+            %\node[anchor=east, left=6em of b20] {3rd \(\mathcal{B}_1\)};
+
+            % "response times" label
+            \node[right=6.0cm of b01.east] (resptext) {\begin{tabular}  {l}response\\times\end{tabular}};
+
+            % Word array
+            \node[box] (w0) at (0,-4.5) {$r$};
+            \node[box, right=0cm of w0] (w1) {$g$};
+            \node[box, right=0cm of w1] (w2) {$r$};
+            \node[box, right=0cm of w2] (w3) {$i$};
+            \node[box, right=0cm of w3] (w4) {$g$};
+            \node[box, right=0cm of w4] (w5) {$r$};
+            \node[box, right=0cm of w5] (w6) {$i$};
+            \node[box, right=0cm of w6] (w7) {$i$};
+            \node[box, right=0cm of w7] (w8) {$g$};
+            \node[anchor=east, left=0em of w0] {\(w=\)};
+            \node[anchor=west, right=0em of w8] {\ldots};
+
+            \draw[->] (b00.south) -- (w0.north);
+            \draw[->] (b10.south) -- (w2.north);
+            \draw[->] (b20.south) -- (w5.north);
+
+            % Drawing small curved arrows with labels below the boxes
+            \draw[->, thick] (w0.south) to[out=-90,in=-90] node[below] {$1$} (w0.south east);
+            \draw[->, thick] (w1.south) to[out=-90,in=-90] node[below] {$\bot$} (w1.south east);
+            \draw[->, thick] (w2.south) to[out=-90,in=-90] node[below] {2} (w2.south east);
+            \draw[->, thick] (w3.south) to[out=-90,in=-90] node[below] {$\bot$} (w3.south east);
+            \draw[->, thick] (w4.south) to[out=-90,in=-90] node[below] {$\bot$} (w4.south east);
+            \draw[->, thick] (w5.south) to[out=-90,in=-90] node[below] {3} (w5.south east);
+            \draw[->, thick] (w6.south) to[out=-90,in=-90] node[below] {$\bot$} (w6.south east);
+            \draw[->, thick] (w7.south) to[out=-90,in=-90] node[below] {$\bot$} (w7.south east);
+            \draw[->, thick] (w8.south) to[out=-90,in=-90] node[below] {$\bot$} (w8.south east);
+            \end{tikzpicture}
+            }
+        \end{center}
+        \vspace{0.5em}
+        
+        \begin{itemize} \setlength{\itemsep}{0.4em}
+            \item \(\mathbb{A}\) is a (LimAvg;\(\text{Sum}^{+}\))-nested automaton.
+            \item \(C(\pi)= 1, \bot, 2, \bot, \bot, 3, \bot, \bot, \bot \ldots\)
+            \item \(\Lang(w) = \infty\)
+        \end{itemize}
+        
+        \end{exampleblock}
+
+    \end{column}
+    \separatorcolumn
+
+    % === Column 3 ===
+    \begin{column}{\colwidth}
+
+        \begin{orangeblock}{\normalsize 7. Nested Weighted Automata in QuAK}
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Improve existing QuAK parser to parse input NWA files in a convenient format.
+                \item Accommodate NWA representation while ensuring backward compatibility.
+                \item Algorithm to remove silent-transitions. 
+            \end{itemize}
+        \end{orangeblock}
+        \vspace{0.3cm}
+        
+        \begin{orangeblock}{8. Key Reduction Algorithm}
+            \textit{Regular weighted automata (RWA):} \\[0.3em]
+            Specific type of finite-word automata that returns values from a finite, predefined set \(\{q_1, \ldots, q_n\} \subseteq \mathbb{Q}\). 
+            \vspace{0.5em}
+            
+            \textit{Regular value functions:} Min, Max, \(\text{Sum}^B\)
+            \vspace{0.5em}
+            
+            \textbf{Key reduction lemma: } 
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item Consider \(\mathbb{A} = (\mathcal{A}_{mas}; \; f;\; \mathcal{B}_1, \ldots \mathcal{B}_k)\) s.t. child automata \(\mathcal{B}_1 \ldots \mathcal{B}_k\) are regular.
+                \item There is a weighted automaton \(\Aut\) that can be constructed in PSPACE that is equivalent to \(\mathbb{A}\).
+            \end{itemize}  
+
+            \vspace{0.5em}
+            \textbf{Proof idea:}  
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                \item On one branch \(\mathbb{A}\)  simulates the parent automaton by guessing the value returned by the child automaton at each step 
+                \item On the other branch it checks the guessed value with DFAs constructed from the guessed value and the child automaton.
+            \end{itemize}
+            \vspace{0.5em}
+
+            \begin{center}
+            \begin{tikzpicture}[->, >=Stealth, node distance=5cm, auto]
+                \small
+                % Define nodes
+                \node[draw, rectangle] (A) {NWA};
+                \node[draw, rectangle] (B) [right=of A, align=center] {Generalized Büchi};
+                \node[draw, rectangle] (C) [below=of B] {Büchi};
+                \node[draw, rectangle] (D) [left=of C, align=center] {sil(f)-weighted};
+                
+                \vspace{0.5em}
+                % Draw arrows with labels
+                \draw[->] (A) -- (B)
+                    node[midway, above] {\footnotesize simulation}
+                    node[midway, below] {\footnotesize check};
+                \draw (B) to node {\footnotesize reduction} (C);
+                \draw (C) to node {\footnotesize projection} (D);
+                \draw[color=red, dotted] (A) to node {} (D);
+            \end{tikzpicture}
+            \end{center}
+        \end{orangeblock}
+        \vspace{0.3cm}
+
+        \begin{orangeblock}{9. Planned Work}
+            
+            \begin{itemize} \setlength{\itemsep}{0.4em}
+                %\item Implement in QuAK the decidable  for \((f;g)\)-nested automata where \(f \in\) InfVal and \(g \in\) {Max, Min, \(\text{Sum}^B\)}.
+                \item Non-emptiness and universality  decision problems for (LimAvg; \(\text{Sum}^+\))-nested automata. 
+                \item Non-emptiness and possibly universality decision problems for nested automata with \(f \in\) $\{$Inf, Sup, LimInf, LimSup$\}$ and \(g =\) Sum.
+                \item Study safety and liveness of NWA.
+            \end{itemize}
+            \vspace{0.3cm}
+            
+            \begin{center}
+                \includegraphics[height=10cm]{logos/plan.png}
+            \end{center}     
+        \end{orangeblock}
+
+        \vspace{0.5cm}
+
+        \begin{block}{References}
+            \nocite{*}
+            \printbibliography[heading=none]
+        \end{block}
+        
+    \end{column}
+    \separatorcolumn
+
+  \end{columns}
+}
+\end{frame}
+\end{document}
